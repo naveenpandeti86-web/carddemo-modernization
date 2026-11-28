@@ -44,6 +44,16 @@ class SignOnParityTest {
             assertTrue(jdbc.queryForObject("select pwd from sec_user where usr_id='USER0001'", String.class).startsWith("$2"));
             assertEquals(OK_USER, svc.signOn("USER0001", "password"));     // now via hash
             assertEquals("Wrong Password. Try again ...", WRONG_PWD.message);
+
+            // X(08) truncation: chars beyond 8 are ignored, as in the COBOL MOVE
+            assertEquals(OK_ADMIN, svc.signOn("ADMIN001XYZ", "PASSWORDEXTRA"));
+            assertEquals(WRONG_PWD, svc.signOn("ADMIN001", "PASSWORX"));
+
+            // RESP other than 0/13: break the table, expect the legacy message
+            jdbc.execute("alter table sec_user rename to sec_user_x");
+            assertEquals(UNABLE_TO_VERIFY, svc.signOn("ADMIN001", "PASSWORD"));
+            assertEquals("Unable to verify the User ...", UNABLE_TO_VERIFY.message);
+            jdbc.execute("alter table sec_user_x rename to sec_user");
         } finally {
             if (pg != null) pg.stop();
         }

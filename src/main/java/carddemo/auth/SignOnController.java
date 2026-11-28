@@ -26,7 +26,11 @@ public class SignOnController {
     public ResponseEntity<Map<String, String>> signOn(@RequestBody SignOnRequest req) {
         var o = service.signOn(req.userId(), req.password());
         if (!o.ok()) {
-            int status = (o == SignOnService.Outcome.ID_REQUIRED || o == SignOnService.Outcome.PWD_REQUIRED) ? 400 : 401;
+            int status = switch (o) {
+                case ID_REQUIRED, PWD_REQUIRED -> 400;
+                case UNABLE_TO_VERIFY -> 503;
+                default -> 401;
+            };
             return ResponseEntity.status(status).body(Map.of("message", o.message));
         }
         boolean admin = o == SignOnService.Outcome.OK_ADMIN;
