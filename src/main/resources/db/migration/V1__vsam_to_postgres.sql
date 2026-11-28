@@ -5,7 +5,7 @@ CREATE TABLE sec_user (            -- CSUSR01Y / USRSEC
   usr_id    VARCHAR(8) PRIMARY KEY,
   fname     VARCHAR(20) NOT NULL,
   lname     VARCHAR(20) NOT NULL,
-  pwd       VARCHAR(8)  NOT NULL,  -- legacy plaintext; hash on migration
+  pwd       VARCHAR(100) NOT NULL, -- legacy is 8-char plaintext; widened to hold a hash
   usr_type  CHAR(1)     NOT NULL   -- A=admin, U=user
 );
 
@@ -15,7 +15,7 @@ CREATE TABLE customer (            -- CVCUS01Y / CUSTDAT
   addr_line_1        VARCHAR(50), addr_line_2 VARCHAR(50), addr_line_3 VARCHAR(50),
   addr_state_cd      CHAR(2), addr_country_cd CHAR(3), addr_zip VARCHAR(10),
   phone_num_1        VARCHAR(15), phone_num_2 VARCHAR(15),
-  ssn                NUMERIC(9),
+  ssn                CHAR(9),             -- CHAR keeps leading zeros; encrypt at rest
   govt_issued_id     VARCHAR(20),
   dob                DATE,
   eft_account_id     VARCHAR(10),
@@ -39,7 +39,7 @@ CREATE TABLE account (             -- CVACT01Y / ACCTDAT
 CREATE TABLE card (                -- CVACT02Y / CARDDAT
   card_num        CHAR(16) PRIMARY KEY,
   acct_id         NUMERIC(11) NOT NULL REFERENCES account,
-  cvv_cd          NUMERIC(3)  NOT NULL,
+  cvv_cd          CHAR(3)     NOT NULL,   -- CHAR keeps leading zeros; PCI forbids storing CVV, drop before prod
   embossed_name   VARCHAR(50),
   expiration_date DATE,
   active_status   CHAR(1) NOT NULL
