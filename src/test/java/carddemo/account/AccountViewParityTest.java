@@ -17,8 +17,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 class AccountViewParityTest {
     @Test void viewOutcomes() {
         PostgreSQLContainer<?> pg = null;
+        DataSource ds = null;
         try {
-            DataSource ds;
             String url = System.getenv("TEST_DB_URL");
             if (url != null) {
                 ds = new DriverManagerDataSource(url, System.getenv("TEST_DB_USER"), System.getenv("TEST_DB_PASSWORD"));
@@ -61,6 +61,7 @@ class AccountViewParityTest {
             assertEquals(CUST_NOT_FOUND, svc.view("10000000003").status());
         } finally {
             if (pg != null) pg.stop();
+            else if (ds != null) { var c = new JdbcTemplate(ds); c.execute("drop schema public cascade"); c.execute("create schema public"); }  // leave shared DB empty
         }
     }
 }
