@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Context
 
-Modernization of AWS CardDemo (COBOL/CICS/VSAM credit card sample app, `aws-samples/aws-mainframe-modernization-carddemo`) to Java 21 + Spring Boot 3 + PostgreSQL. The legacy source is NOT in this repo; schema mappings were written from memory of the copybooks and need checking against the real source.
+Modernization of AWS CardDemo (COBOL/CICS/VSAM credit card sample app, `aws-samples/aws-mainframe-modernization-carddemo`) to Java 21 + Spring Boot 3 + PostgreSQL. Legacy source is in `legacy-src/` (read-only copy, see `legacy-src/SOURCE.md`). Analysis and plan: `docs/ANALYSIS.md`. Ports 1-5 (sign-on, account view/update, card view/list) were first written from memory; messages are being verified against the real source.
 
 Planned stack: Spring Boot 3.4 (Maven), Spring Data JPA, Flyway, PostgreSQL, Spring Batch (not yet added), React + TypeScript frontend (not yet added), AWS ECS/RDS (not yet added).
 
